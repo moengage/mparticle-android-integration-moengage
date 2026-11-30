@@ -3,6 +3,8 @@
 # Release Date
 
 ## Release Version
+- [patch] Release notes [here](https://www.moengage.com/docs/release-notes/sdks/android#30th-november-2026)
+- [patch] MoEngage SDK version updated to `15.05.01`
 - [patch] SDK-145: Consumer ProGuard rules optimization and cleanup
 
 # 16-11-2026
