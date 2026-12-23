@@ -6,36 +6,40 @@ on:
     types: [ opened, reopened, ready_for_review, synchronize ]
     branches: [ "development", "master" ]
 
+# The MoEngage publishing plugin needs these properties to exist, even though this check never
+# publishes. Placeholders only: don't use the real secrets here.
 env:
-  ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.ORG_GRADLE_PROJECT_mavenCentralUsername }}
-  ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.ORG_GRADLE_PROJECT_mavenCentralPassword }}
-  ORG_GRADLE_PROJECT_profileId: ${{ secrets.ORG_GRADLE_PROJECT_profileId }}
-  ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.ORG_GRADLE_PROJECT_signingInMemoryKey }}
-  ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.ORG_GRADLE_PROJECT_signingInMemoryKeyId }}
-  ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.ORG_GRADLE_PROJECT_signingInMemoryKeyPassword }}
+  ORG_GRADLE_PROJECT_mavenCentralUsername: placeholder
+  ORG_GRADLE_PROJECT_mavenCentralPassword: placeholder
+  ORG_GRADLE_PROJECT_signingInMemoryKey: placeholder
+  ORG_GRADLE_PROJECT_signingInMemoryKeyId: placeholder
+  ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: placeholder
+
+permissions:
+  contents: read
 
 jobs:
   assemble-verification:
-    environment: publishing_gradle_config
     runs-on: ubuntu-latest
     if: ${{ !github.event.pull_request.draft }}
     strategy:
       fail-fast: true
     steps:
-      - name: Checkout sdk automation scripts
+      - name: Checkout sdk ci actions
         uses: actions/checkout@v7
         with:
-          repository: moengage/sdk-automation-scripts
-          path: sdk-automation-scripts
-          token: ${{ secrets.SDK_BOT_ACCESS_TOKEN }}
-      - name: Automation script setup
-        uses: ./sdk-automation-scripts/actions/android-repository-setup
+          repository: moengage/sdk-ci-actions
+          ref: v2
+          path: sdk-ci-actions
+          persist-credentials: false
+      - name: Android repository setup
+        uses: ./sdk-ci-actions/actions/android-repository-setup
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           path: source
           fetch-depth: 0
-          token: ${{ secrets.SDK_BOT_ACCESS_TOKEN }}
+          persist-credentials: false
       - name: Build project
         working-directory: source
         run: ./gradlew assemble --stacktrace
